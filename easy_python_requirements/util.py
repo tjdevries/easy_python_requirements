@@ -127,23 +127,20 @@ def index_containing_substring(search_list, substring, multiples=True):
         substring (str): The string to search for in the list
         multiples (Optional[bool]): Allow more than one string to be found
     """
-    num_found = 0
     list_index = -1
 
     for index, s in enumerate(search_list):
         if substring in s:
-            if num_found == 0:
-                list_index = index
-
-            num_found += 1
+            if multiples:
+                return index
+            if list_index != -1:
+                raise MultipleStringError("Multiple {0} found in search_list.".format(substring))
+            list_index = index
 
     if list_index == -1:
-        raise ValueError(search_list.index(substring))
-    else:
-        if not multiples and num_found > 1:
-            raise MultipleStringError("Multiple {0} found in search_list.".format(substring))
-        else:
-            return list_index
+        raise ValueError("{0!r} is not in list".format(substring))
+
+    return list_index
 
 
 def get_functions(obj):

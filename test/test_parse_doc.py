@@ -137,3 +137,11 @@ class TestParseDoc:
         """
         requirement_info = parse_doc(docstring)
         print(requirement_info)
+
+    def test_parse_double_info_without_begin_returns_none(self):
+        docstring = """
+        TEST INFO: {"test_id": 6, "time_stamp": "2016-06-30T13:51:04.061138"}
+        TEST INFO:
+        TEST DESCRIPTION END
+        """
+        assert parse_doc(docstring) == {'requires_update': False, 'description': None}

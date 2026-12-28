@@ -2,8 +2,9 @@
 import inspect
 
 from easy_python_requirements import config
+from easy_python_requirements.exceptions import MultipleStringError
 from easy_python_requirements.util import (
-    trim, index_containing_substring, get_type, get_functions, get_relative_path,
+    trim, get_type, get_functions, get_relative_path,
 )
 from easy_python_requirements.test_info import (
     info_line_status,
@@ -77,8 +78,7 @@ class Parsed:
 
 class FileInfo:
     def __init__(self, obj: object):
-        self.source = inspect.getsourcelines(obj)[0]
-        self.line_number = inspect.getsourcelines(obj)[1]
+        self.source, self.line_number = inspect.getsourcelines(obj)
         self.absolute_name = inspect.getfile(obj)
         self.relative_name = get_relative_path(obj)
 
@@ -112,23 +112,46 @@ def parse_doc(docstring: str):
         requires_update: Bool representing whether this docstring needs
         to be updated
     """
-    doclist = trim(docstring).split('\n')
+    begin_marker = config['requirement_begin']
+    end_marker = config['requirement_end']
+    info_marker = config['requirement_info']
 
-    try:
-        requirement_begin = index_containing_substring(doclist, config['requirement_begin'])
-    except ValueError:
+    if not docstring:
         return {'requires_update': False, 'description': None}
 
-    try:
-        requirement_end = index_containing_substring(doclist, config['requirement_end'])
-    except ValueError:
+    trimmed = trim(docstring)
+    if begin_marker not in trimmed or end_marker not in trimmed:
+        return {'requires_update': False, 'description': None}
+
+    doclist = trimmed.split('\n')
+
+    requirement_begin = -1
+    requirement_end = -1
+    requirement_info = -1
+    info_count = 0
+    has_info = info_marker in trimmed
+
+    for index, line in enumerate(doclist):
+        if requirement_begin == -1 and begin_marker in line:
+            requirement_begin = index
+        if requirement_end == -1 and end_marker in line:
+            requirement_end = index
+        if has_info and info_marker in line:
+            if info_count == 0:
+                requirement_info = index
+            info_count += 1
+        elif not has_info and requirement_begin != -1 and requirement_end != -1:
+            break
+
+    if requirement_begin == -1 or requirement_end == -1:
         return {'requires_update': False, 'description': None}
 
     requirement_description = '\n'.join(doclist[requirement_begin + 1:requirement_end])
 
-    try:
-        requirement_info = index_containing_substring(doclist, config['requirement_info'], multiples=False)
-    except ValueError:
+    if info_count > 1:
+        raise MultipleStringError("Multiple {0} found in search_list.".format(info_marker))
+
+    if requirement_info == -1:
         return {'requires_update': True, 'description': requirement_description}
 
     info_dict = info_line_status(doclist, requirement_info)

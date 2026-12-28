@@ -72,24 +72,11 @@ class Report:
         # pprint.pprint(dict(get_sorted_file_directory_structure(report.keys())))
         # section_tracker = [-1]
 
-        processed = ''
+        parts = []
         for file_name, file_report in self._report.items():
             depth_of_dir = get_depth_of_file(file_name)
 
-            # try:
-            #     section_tracker[depth_of_dir] += 1
-            # except IndexError:
-            #     original_len = len(section_tracker)
-            #     while len(section_tracker) < depth_of_dir:
-            #         section_tracker.append(-1)
-
-            #     for item in range(1, original_len):
-            #         section_tracker[item] += 1
-
-            # processed += '{2} | {1} File: {0}\n\n'.format(file_name,
-            #                                               '#' * (depth_of_dir),
-            #                                               '.'.join(str(index) for index in section_tracker[0:depth_of_dir]))
-            processed += '{1} File: {0}\n\n'.format(file_name, '#' * (depth_of_dir - 1))
+            parts.append('{1} File: {0}\n\n'.format(file_name, '#' * (depth_of_dir - 1)))
 
             for class_name, class_dict in file_report.objects.items():
                 # Check if we've come to the function key, which specifies functions without a class
@@ -107,13 +94,13 @@ class Report:
 
                         desc_string = '- {0}'.format(function_report.description)
 
-                        processed += indent_string(name_string, 0)
-                        processed += indent_string(info_string, 1)
-                        processed += indent_string(desc_string, 2)
+                        parts.append(indent_string(name_string, 0))
+                        parts.append(indent_string(info_string, 1))
+                        parts.append(indent_string(desc_string, 2))
                     continue
 
                 # Now we know we have classes or defined functions left
-                processed += indent_string('- ' + class_name, 0)
+                parts.append(indent_string('- ' + class_name, 0))
                 if class_dict.type == 'class':
                     for function_name, function_dict in class_dict.function.items():
                         if function_dict.description is None:
@@ -126,17 +113,17 @@ class Report:
 
                         desc_string = '- {0}'.format(function_dict.description)
 
-                        processed += indent_string(info_string, 1)
-                        processed += indent_string(desc_string, 2)
+                        parts.append(indent_string(info_string, 1))
+                        parts.append(indent_string(desc_string, 2))
 
                 elif class_dict.type == 'function':
-                    processed += indent_string('- ' + class_dict.name)
+                    parts.append(indent_string('- ' + class_dict.name))
 
                 else:
                     pass
 
-            processed += '\n'
-        return processed
+            parts.append('\n')
+        return ''.join(parts)
 
 
 class FileIterator:
