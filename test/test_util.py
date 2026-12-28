@@ -79,3 +79,23 @@ class TestGetters:
 
         module_list = util.get_modules(mock_functions.test_module_stuff)
         assert any('__loader__' in item[0] for item in module_list)
+
+
+class TestGetSourceLines:
+    def test_definition_at_end_of_file(self):
+        from mock_functions.test_module_stuff import ThirdClass
+
+        with open('mock_functions/test_module_stuff.py', 'r') as f:
+            lines = f.readlines()
+
+        start, end = util.get_source_lines(lines, ThirdClass)
+        assert (start, end) == (43, 52)
+
+
+class TestExploreFolder:
+    def test_explore_relative_folder_paths(self):
+        from easy_python_requirements.update import explore_folder
+
+        explored = explore_folder('./mock_functions/', recursive=False)
+        assert 'mock_functions/test_example_1.py' in explored
+        assert 'mock_functions/test_module_stuff.py' in explored

@@ -162,14 +162,19 @@ def explore_folder(foldername: str, recursive=True):
             continue
 
         if is_pkg:
-            path = load.path + name + os.sep
+            path = os.path.join(load.path, name)
+            if not os.path.isabs(foldername):
+                path = os.path.relpath(path)
             logger.debug(path)
             temp_explored = explore_folder(path)
             for key, value in temp_explored.items():
                 explored[key] = value
                 # explored.move_to_end(key)
         else:
-            files_to_load.append(load.path + name + '.py')
+            file_path = os.path.join(load.path, name + '.py')
+            if not os.path.isabs(foldername):
+                file_path = os.path.relpath(file_path)
+            files_to_load.append(file_path)
 
     for current_file in files_to_load:
         logger.info('File: %s', str(current_file))

@@ -181,7 +181,7 @@ def get_source_lines(lines: list, obj) -> int:
     source_lines = inspect.getsourcelines(obj)[0]
     source_length = len(source_lines)
 
-    for index in range(len(lines) - source_length):
+    for index in range(len(lines) - source_length + 1):
         if source_lines == lines[index:index + source_length]:
             return index, index + source_length
 
